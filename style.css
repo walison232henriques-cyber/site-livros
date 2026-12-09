@@ -436,6 +436,21 @@ h2 {
   font-size: 14px;
 }
 
+.assinatura {
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.assinatura a {
+  color: var(--amarelo);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.assinatura a:hover {
+  text-decoration: underline;
+}
+
 /* Área do administrador */
 .link-admin {
   background: none;
