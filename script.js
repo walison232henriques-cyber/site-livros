@@ -1,0 +1,311 @@
+
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAN8jM6CJgV52SpJuzl1Pw-2EifgAu6-M8",
+  authDomain: "minhas-vendas-668ae.firebaseapp.com",
+  projectId: "minhas-vendas-668ae",
+  storageBucket: "minhas-vendas-668ae.firebasestorage.app",
+  messagingSenderId: "72175547279",
+  appId: "1:72175547279:web:a1b1444e16da7769dad1fa",
+  measurementId: "G-L1PGSH53KR"
+};
+
+// TROQUE A SENHA DO ADMINISTRADOR AQUI (só mudar o texto entre aspas)
+const SENHA_ADMIN = "medicamentosas454";
+const CHAVE_LIVROS_ADMIN = "livros_personalizados";
+
+const bancoAtivo = FIREBASE_CONFIG.apiKey !== "COLE_AQUI_O_APIKEY"
+  && typeof firebase !== "undefined";
+
+let db = null;
+if (bancoAtivo) {
+  firebase.initializeApp(FIREBASE_CONFIG);
+  db = firebase.firestore();
+}
+
+const livros = [
+  {
+    titulo: "Remédio Sem Mistério",
+    capa: "capa.jpg",
+    tag: "",
+    descricao: "Guia ilustrado sobre interações medicamentosas: o que pode e o que não pode misturar — antes da primeira dose!",
+    detalhes: "",
+    opcoes: [
+      { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 14,90", link: "https://go.hotmart.com/R108841067H", destaque: true },
+      { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/G108846162R", destaque: false },
+      { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5, miolo colorido", preco: "R$ 101,85", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false },
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 36,92", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false }
+    ],
+    amazon: "em breve"
+  },
+  {
+    titulo: "Interações Medicamentosas na Prática",
+    capa: "capa-interacoes.jpg",
+    tag: "Edição para profissionais e estudantes de saúde",
+    descricao: "Mecanismo, gravidade e manejo das interações dos medicamentos mais usados no Brasil — direto ao ponto, em texto corrido, fichas e tabelas de consulta rápida, sem perder o rigor científico.",
+    detalhes: "12 capítulos • Fichas e tabelas de consulta rápida • Impresso com 150 páginas",
+    opcoes: [
+      { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 39,90", link: "https://go.hotmart.com/H108841278R", destaque: true },
+      { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/N108846053Q", destaque: false },
+      { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: "R$ 90,60", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false },
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 55,44", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false }
+    ],
+    amazon: "em breve"
+  }
+];
+
+// ============================================================
+// A PARTIR DAQUI O SITE MONTA OS CARTÕES SOZINHO.
+// ============================================================
+
+function criarCartao(livro) {
+  const artigo = document.createElement("article");
+  artigo.className = "cartao livro";
+
+  let html = "";
+  if (livro.capa) {
+    html += '<img src="' + livro.capa + '" alt="Capa do livro ' + livro.titulo + '">';
+  }
+  if (livro.tag) {
+    html += '<p class="tag-livro">' + livro.tag + "</p>";
+  }
+  html += "<h3>" + livro.titulo + "</h3>";
+  html += "<p>" + livro.descricao + "</p>";
+  if (livro.detalhes) {
+    html += "<p>" + livro.detalhes + "</p>";
+  }
+
+  let grupoAtual = "";
+  (livro.opcoes || []).forEach(function (opcao) {
+    if (!opcao.link && !opcao.preco) return;
+    if (opcao.grupo !== grupoAtual) {
+      grupoAtual = opcao.grupo;
+      html += "<h4>" + grupoAtual + "</h4>";
+    }
+    const classeDestaque = opcao.destaque ? " preco-destaque" : "";
+    const precoOuSeta = opcao.preco
+      ? '<strong class="preco">' + opcao.preco + "</strong>"
+      : '<span class="seta">→</span>';
+    html += '<a href="' + (opcao.link || "#livros") + '" class="preco-linha' + classeDestaque + '" target="_blank" rel="noopener">';
+    html += "<span><strong>" + opcao.tipo + "</strong><br>" + opcao.detalhe + "</span>";
+    html += precoOuSeta;
+    html += "</a>";
+  });
+
+  if (livro.amazon) {
+    html += '<span class="em-breve">Amazon — ' + livro.amazon + "</span>";
+  }
+
+  artigo.innerHTML = html;
+  return artigo;
+}
+
+// Livros do painel: do Firebase (para todos) ou do navegador (só local)
+async function carregarLivrosAdmin() {
+  if (bancoAtivo) {
+    const snap = await db.collection("livros").orderBy("criadoEm").get();
+    return snap.docs.map(function (doc) {
+      const dados = doc.data();
+      dados.id = doc.id;
+      return dados;
+    });
+  }
+  try {
+    return JSON.parse(localStorage.getItem(CHAVE_LIVROS_ADMIN) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+async function salvarLivroAdmin(novoLivro) {
+  if (bancoAtivo) {
+    novoLivro.criadoEm = Date.now();
+    await db.collection("livros").add(novoLivro);
+    return;
+  }
+  const lista = JSON.parse(localStorage.getItem(CHAVE_LIVROS_ADMIN) || "[]");
+  lista.push(novoLivro);
+  localStorage.setItem(CHAVE_LIVROS_ADMIN, JSON.stringify(lista));
+}
+
+async function removerLivroAdmin(livro) {
+  if (bancoAtivo && livro.id) {
+    await db.collection("livros").doc(livro.id).delete();
+    return;
+  }
+  const lista = JSON.parse(localStorage.getItem(CHAVE_LIVROS_ADMIN) || "[]");
+  const resto = lista.filter(function (item) { return item.titulo !== livro.titulo; });
+  localStorage.setItem(CHAVE_LIVROS_ADMIN, JSON.stringify(resto));
+}
+
+async function mostrarLivros() {
+  const lista = document.getElementById("lista-livros");
+  if (!lista) return;
+  lista.innerHTML = "";
+  let cadastrados = [];
+  try {
+    cadastrados = await carregarLivrosAdmin();
+  } catch (e) {
+    console.warn("Não foi possível carregar os livros do banco:", e);
+  }
+  livros.concat(cadastrados).forEach(function (livro) {
+    lista.appendChild(criarCartao(livro));
+  });
+}
+
+// Animação suave ao rolar a página
+function observarSecoes() {
+  const secoes = document.querySelectorAll(".revelar");
+  const observador = new IntersectionObserver(function (entradas) {
+    entradas.forEach(function (entrada) {
+      if (entrada.isIntersecting) {
+        entrada.target.classList.add("visivel");
+        observador.unobserve(entrada.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  secoes.forEach(function (secao) {
+    observador.observe(secao);
+  });
+}
+
+// ============================================================
+// ÁREA DO ADMINISTRADOR
+// ============================================================
+
+let capaEscolhida = "";
+
+function abrirModal(id) {
+  document.getElementById(id).hidden = false;
+}
+
+function fecharModais() {
+  document.getElementById("modal-login").hidden = true;
+  document.getElementById("modal-painel").hidden = true;
+}
+
+function valor(id) {
+  return document.getElementById(id).value.trim();
+}
+
+function montarOpcoes() {
+  return [
+    { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: valor("campo-hotmart-ebook-preco"), link: valor("campo-hotmart-ebook-link"), destaque: true },
+    { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: valor("campo-hotmart-fisico-preco"), link: valor("campo-hotmart-fisico-link"), destaque: false },
+    { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: valor("campo-clube-fisico-preco"), link: valor("campo-clube-fisico-link"), destaque: false },
+    { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false }
+  ];
+}
+
+async function atualizarListaAdmin() {
+  const lista = document.getElementById("lista-admin");
+  const vazia = document.getElementById("sem-livros-admin");
+  const status = document.getElementById("status-banco");
+  if (status) {
+    status.textContent = bancoAtivo
+      ? "Banco conectado: os livros cadastrados aqui aparecem para todos os visitantes."
+      : "Banco ainda não configurado: os livros cadastrados aqui aparecem só neste navegador. Preencha o FIREBASE_CONFIG no script.js para ativar.";
+  }
+  const cadastrados = await carregarLivrosAdmin();
+  vazia.hidden = cadastrados.length > 0;
+  lista.innerHTML = "";
+  cadastrados.forEach(function (livro) {
+    const item = document.createElement("li");
+    item.className = "item-admin";
+    item.innerHTML = "<span>" + livro.titulo + "</span>";
+    const botao = document.createElement("button");
+    botao.type = "button";
+    botao.className = "botao-remover";
+    botao.textContent = "Remover";
+    botao.addEventListener("click", async function () {
+      await removerLivroAdmin(livro);
+      await mostrarLivros();
+      await atualizarListaAdmin();
+    });
+    item.appendChild(botao);
+    lista.appendChild(item);
+  });
+}
+
+function configurarAdmin() {
+  const botaoAdmin = document.getElementById("botao-admin");
+  const senha = document.getElementById("senha-admin");
+  if (!botaoAdmin) return;
+
+  botaoAdmin.addEventListener("click", function () {
+    abrirModal("modal-login");
+    senha.focus();
+  });
+
+  document.querySelectorAll(".fechar-modal").forEach(function (botao) {
+    botao.addEventListener("click", fecharModais);
+  });
+
+  document.getElementById("entrar-admin").addEventListener("click", async function () {
+    if (senha.value === SENHA_ADMIN) {
+      document.getElementById("erro-login").hidden = true;
+      senha.value = "";
+      fecharModais();
+      abrirModal("modal-painel");
+      await atualizarListaAdmin();
+    } else {
+      document.getElementById("erro-login").hidden = false;
+    }
+  });
+
+  senha.addEventListener("keydown", function (evento) {
+    if (evento.key === "Enter") {
+      evento.preventDefault();
+      document.getElementById("entrar-admin").click();
+    }
+  });
+
+  document.getElementById("sair-admin").addEventListener("click", fecharModais);
+
+  document.getElementById("campo-capa-arquivo").addEventListener("change", function (evento) {
+    const arquivo = evento.target.files[0];
+    if (!arquivo) return;
+    const leitor = new FileReader();
+    leitor.onload = function () {
+      capaEscolhida = leitor.result;
+      const previa = document.getElementById("previa-capa");
+      previa.src = capaEscolhida;
+      previa.hidden = false;
+    };
+    leitor.readAsDataURL(arquivo);
+  });
+
+  document.getElementById("form-livro").addEventListener("submit", async function (evento) {
+    evento.preventDefault();
+    // Com o Firebase, prefira o link da capa: uma imagem enviada
+    // vira texto grande e pode passar do limite de 1 MB por livro.
+    const novoLivro = {
+      titulo: valor("campo-titulo"),
+      capa: capaEscolhida || valor("campo-capa-url"),
+      tag: valor("campo-tag"),
+      descricao: valor("campo-descricao"),
+      detalhes: valor("campo-detalhes"),
+      opcoes: montarOpcoes(),
+      amazon: valor("campo-amazon")
+    };
+    try {
+      await salvarLivroAdmin(novoLivro);
+    } catch (e) {
+      alert("Não consegui salvar no banco. Verifique a configuração do Firebase e as regras do Firestore.");
+      return;
+    }
+    await mostrarLivros();
+    await atualizarListaAdmin();
+    evento.target.reset();
+    capaEscolhida = "";
+    document.getElementById("previa-capa").hidden = true;
+    document.getElementById("modal-painel").scrollTop = 0;
+    alert(bancoAtivo
+      ? "Livro cadastrado! Ele já aparece para todos os visitantes."
+      : "Livro cadastrado neste navegador. Ative o Firebase no script.js para ele aparecer para todos.");
+  });
+}
+
+mostrarLivros();
+observarSecoes();
+configurarAdmin();

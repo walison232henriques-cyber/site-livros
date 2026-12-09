@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Remédio Sem Mistério e Interações Medicamentosas na Prática - Alexsandro Ferreira de Lima</title>
+  <meta name="description" content="Pode misturar remédio com café, comida ou outro remédio? Nestes guias ilustrados, você descobre o que pode e o que não pode — antes da primeira dose!">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <p class="tag">Interações Medicamentosas</p>
+    <nav>
+      <a href="#livros">Os livros</a>
+      <a href="#descubra">O que você descobre</a>
+      <a href="#autor">Autor</a>
+      <a href="#comprar" class="botao-nav">Comprar</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Capa / chamada principal -->
+    <section class="hero revelar">
+      <div class="hero-texto">
+        <h1>Remédio<br><span>Sem Mistério</span></h1>
+        <p class="subtitulo">Pode misturar remédio com café, comida ou outro remédio? Neste guia ilustrado, você descobre o que pode e o que não pode — antes da primeira dose!</p>
+        <div class="botoes">
+          <a href="#livros" class="botao botao-amarelo">Ver os livros</a>
+          <a href="#combo" class="botao botao-transparente">Ver o combo</a>
+        </div>
+      </div>
+      <div class="hero-capa">
+        <img src="capa.jpg" alt="Capa do livro Remédio Sem Mistério, de Alexsandro Ferreira de Lima">
+      </div>
+    </section>
+
+    <!-- O que você descobre -->
+    <section id="descubra" class="revelar">
+      <h2>O que você vai descobrir</h2>
+      <div class="grade">
+        <article class="cartao">
+          <span class="icone">☕</span>
+          <h3>Remédio com café</h3>
+          <p>Quando o café atrapalha o efeito do remédio e quando não tem problema.</p>
+        </article>
+        <article class="cartao">
+          <span class="icone">🍽️</span>
+          <h3>Remédio com comida</h3>
+          <p>Quais remédios devem ser tomados em jejum e quais precisam ser tomados com comida.</p>
+        </article>
+        <article class="cartao">
+          <span class="icone">💊</span>
+          <h3>Remédio com remédio</h3>
+          <p>As misturas mais perigosas entre medicamentos e como evitá-las.</p>
+        </article>
+      </div>
+      <p class="alerta">⚠️ Estes livros são guias informativos e não substituem a orientação do seu médico ou farmacêutico.</p>
+    </section>
+
+    <!-- Os livros - os cartões são montados sozinhos pelo script.js -->
+    <section id="livros" class="revelar">
+      <h2 class="titulo-claro">Os livros</h2>
+      <div id="lista-livros" class="grade-livros"></div>
+    </section>
+
+    <!-- Combo -->
+    <section id="combo" class="combo revelar">
+      <p class="tag-combo">Melhor custo-benefício</p>
+      <h2>Combo: os 2 livros digitais</h2>
+      <p>Remédio Sem Mistério + Interações Medicamentosas na Prática, em e-book, com leitura imediata após a compra.</p>
+      <p class="preco-combo"><s>R$ 54,80</s> <strong>R$ 49,90</strong></p>
+      <p class="economia">Economize R$ 4,90</p>
+      <div class="botoes">
+        <a href="https://go.hotmart.com/S108840635R" class="botao botao-escuro" target="_blank" rel="noopener">Quero o combo na Hotmart →<br><span>Cupom de lançamento: LANCAMENTO</span></a>
+      </div>
+    </section>
+
+    <!-- Amazon em breve -->
+    <section class="amazon-breve revelar">
+      <h2>Em breve na Amazon</h2>
+      <p>A publicação na Amazon está sendo finalizada. Quando os links estiverem no ar, eles entram nesta mesma página.</p>
+    </section>
+
+    <!-- Autor -->
+    <section id="autor" class="cartao revelar">
+      <h2>Sobre o autor</h2>
+      <p class="autor-nome">Alexsandro Ferreira de Lima</p>
+      <p>Farmacêutico clínico • Especialista em Farmácia Clínica</p>
+      <p>RQE 3498-36 • Instagram: @dr.alexsandro.limma</p>
+    </section>
+
+    <!-- Comprar - âncora para o menu -->
+    <section id="comprar" class="comprar revelar">
+      <h2>Garanta o seu exemplar</h2>
+      <p>Escolha um livro acima e compre na Hotmart ou no Clube de Autores. A Amazon chega em breve.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Remédio Sem Mistério — Alexsandro Ferreira de Lima</p>
+    <p><button type="button" id="botao-admin" class="link-admin">Área do administrador</button></p>
+  </footer>
+
+  <!-- Login do administrador -->
+  <div id="modal-login" class="modal-admin" hidden>
+    <div class="painel-admin">
+      <h2>Área do administrador</h2>
+      <p>Digite a senha para cadastrar novos livros.</p>
+      <label>Senha
+        <input type="password" id="senha-admin" placeholder="Digite a senha" autocomplete="current-password">
+      </label>
+      <p id="erro-login" class="erro" hidden>Senha incorreta. Tente novamente.</p>
+      <div class="botoes">
+        <button type="button" id="entrar-admin" class="botao botao-amarelo">Entrar</button>
+        <button type="button" class="botao botao-transparente fechar-modal">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Painel do administrador -->
+  <div id="modal-painel" class="modal-admin" hidden>
+    <div class="painel-admin painel-grande">
+      <h2>Cadastrar novo livro</h2>
+      <p>Preencha os dados e clique em salvar. O livro aparece no site na hora.</p>
+      <p id="status-banco" class="status-banco"></p>
+
+      <form id="form-livro">
+        <label>Título do livro *
+          <input type="text" id="campo-titulo" required placeholder="Ex.: Nome do Livro Novo">
+        </label>
+        <label>Tag (opcional)
+          <input type="text" id="campo-tag" placeholder="Ex.: Edição para profissionais e estudantes de saúde">
+        </label>
+        <label>Descrição *
+          <textarea id="campo-descricao" required rows="3" placeholder="Descrição curta do livro"></textarea>
+        </label>
+        <label>Detalhes (opcional)
+          <input type="text" id="campo-detalhes" placeholder="Ex.: 12 capítulos • 150 páginas">
+        </label>
+        <label>Capa do livro
+          <input type="file" id="campo-capa-arquivo" accept="image/*">
+        </label>
+        <label>Ou link da imagem da capa
+          <input type="url" id="campo-capa-url" placeholder="https://.../capa.jpg">
+        </label>
+        <img id="previa-capa" alt="Prévia da capa" hidden>
+
+        <h3>Na Hotmart</h3>
+        <label>E-book — preço
+          <input type="text" id="campo-hotmart-ebook-preco" placeholder="R$ 00,00">
+        </label>
+        <label>E-book — link
+          <input type="url" id="campo-hotmart-ebook-link" placeholder="https://go.hotmart.com/...">
+        </label>
+        <label>Livro impresso — preço
+          <input type="text" id="campo-hotmart-fisico-preco" placeholder="R$ 00,00">
+        </label>
+        <label>Livro impresso — link
+          <input type="url" id="campo-hotmart-fisico-link" placeholder="https://go.hotmart.com/...">
+        </label>
+
+        <h3>No Clube de Autores</h3>
+        <label>Livro impresso — preço
+          <input type="text" id="campo-clube-fisico-preco" placeholder="R$ 00,00">
+        </label>
+        <label>Livro impresso — link
+          <input type="url" id="campo-clube-fisico-link" placeholder="https://clubedeautores.com.br/livro/...">
+        </label>
+        <label>E-book — preço
+          <input type="text" id="campo-clube-ebook-preco" placeholder="R$ 00,00">
+        </label>
+        <label>E-book — link
+          <input type="url" id="campo-clube-ebook-link" placeholder="https://clubedeautores.com.br/livro/...">
+        </label>
+
+        <label>Amazon
+          <select id="campo-amazon">
+            <option value="em breve">Em breve</option>
+            <option value="disponível">Disponível (ainda sem link no cartão)</option>
+          </select>
+        </label>
+
+        <div class="botoes">
+          <button type="submit" class="botao botao-amarelo">Salvar livro</button>
+          <button type="button" id="sair-admin" class="botao botao-transparente">Sair</button>
+        </div>
+      </form>
+
+      <h3>Livros cadastrados por aqui</h3>
+      <p id="sem-livros-admin">Nenhum livro cadastrado por aqui ainda.</p>
+      <ul id="lista-admin"></ul>
+    </div>
+  </div>
+
+  <!-- Firebase (banco de dados grátis) - necessário para os livros aparecerem para todos -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
