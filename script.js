@@ -1,4 +1,8 @@
 
+console.log("Site feito por Walison Henriques Silva - 2026");
+console.log("https://walison232henriques-cyber.github.io/site-livros/");
+
+
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAN8jM6CJgV52SpJuzl1Pw-2EifgAu6-M8",
@@ -10,17 +14,19 @@ const FIREBASE_CONFIG = {
   measurementId: "G-L1PGSH53KR"
 };
 
-// TROQUE A SENHA DO ADMINISTRADOR AQUI (só mudar o texto entre aspas)
-const SENHA_ADMIN = "medicamentosas454";
+// A senha do administrador NÃO fica mais neste arquivo.
+// O login é feito com e-mail e senha criados no Firebase Auth.
 const CHAVE_LIVROS_ADMIN = "livros_personalizados";
 
 const bancoAtivo = FIREBASE_CONFIG.apiKey !== "COLE_AQUI_O_APIKEY"
   && typeof firebase !== "undefined";
 
 let db = null;
+let auth = null;
 if (bancoAtivo) {
   firebase.initializeApp(FIREBASE_CONFIG);
   db = firebase.firestore();
+  auth = firebase.auth();
 }
 
 const livros = [
@@ -229,38 +235,57 @@ async function atualizarListaAdmin() {
 
 function configurarAdmin() {
   const botaoAdmin = document.getElementById("botao-admin");
+  const email = document.getElementById("email-admin");
   const senha = document.getElementById("senha-admin");
   if (!botaoAdmin) return;
 
   botaoAdmin.addEventListener("click", function () {
+    // Se já estiver logado, abre o painel direto, sem pedir login de novo
+    if (auth && auth.currentUser) {
+      abrirModal("modal-painel");
+      atualizarListaAdmin();
+      return;
+    }
     abrirModal("modal-login");
-    senha.focus();
+    email.focus();
   });
 
   document.querySelectorAll(".fechar-modal").forEach(function (botao) {
     botao.addEventListener("click", fecharModais);
   });
 
-  document.getElementById("entrar-admin").addEventListener("click", async function () {
-    if (senha.value === SENHA_ADMIN) {
+  async function entrar() {
+    if (!auth) {
+      document.getElementById("erro-login").hidden = false;
+      return;
+    }
+    try {
+      await auth.signInWithEmailAndPassword(email.value.trim(), senha.value);
       document.getElementById("erro-login").hidden = true;
       senha.value = "";
       fecharModais();
       abrirModal("modal-painel");
       await atualizarListaAdmin();
-    } else {
+    } catch (e) {
       document.getElementById("erro-login").hidden = false;
     }
-  });
+  }
+
+  document.getElementById("entrar-admin").addEventListener("click", entrar);
 
   senha.addEventListener("keydown", function (evento) {
     if (evento.key === "Enter") {
       evento.preventDefault();
-      document.getElementById("entrar-admin").click();
+      entrar();
     }
   });
 
-  document.getElementById("sair-admin").addEventListener("click", fecharModais);
+  document.getElementById("sair-admin").addEventListener("click", async function () {
+    if (auth) {
+      await auth.signOut();
+    }
+    fecharModais();
+  });
 
   document.getElementById("campo-capa-arquivo").addEventListener("change", function (evento) {
     const arquivo = evento.target.files[0];

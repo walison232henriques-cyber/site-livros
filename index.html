@@ -107,15 +107,18 @@
     <p><button type="button" id="botao-admin" class="link-admin">Área do administrador</button></p>
   </footer>
 
-  <!-- Login do administrador -->
+  <!-- Login do administrador - agora com e-mail e senha do Firebase Auth -->
   <div id="modal-login" class="modal-admin" hidden>
     <div class="painel-admin">
       <h2>Área do administrador</h2>
-      <p>Digite a senha para cadastrar novos livros.</p>
+      <p>Digite o e-mail e a senha do administrador para cadastrar novos livros.</p>
+      <label>E-mail
+        <input type="email" id="email-admin" placeholder="seu@email.com" autocomplete="email">
+      </label>
       <label>Senha
         <input type="password" id="senha-admin" placeholder="Digite a senha" autocomplete="current-password">
       </label>
-      <p id="erro-login" class="erro" hidden>Senha incorreta. Tente novamente.</p>
+      <p id="erro-login" class="erro" hidden>E-mail ou senha incorretos. Tente novamente.</p>
       <div class="botoes">
         <button type="button" id="entrar-admin" class="botao botao-amarelo">Entrar</button>
         <button type="button" class="botao botao-transparente fechar-modal">Cancelar</button>
@@ -200,6 +203,7 @@
 
   <!-- Firebase (banco de dados grátis) - necessário para os livros aparecerem para todos -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
   <script src="script.js"></script>
 </body>
