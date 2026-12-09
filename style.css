@@ -333,6 +333,19 @@ h2 {
   font-size: 32px;
 }
 
+.combo-capas {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  margin: 18px 0;
+}
+
+.combo-capas img {
+  width: 160px;
+  border-radius: 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+}
+
 .tag-combo {
   display: inline-block;
   background-color: var(--vermelho);
