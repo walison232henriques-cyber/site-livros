@@ -262,10 +262,12 @@ h2 {
 }
 
 .em-breve {
+  display: block;
   text-align: center;
   color: var(--roxo-vibrante);
   font-size: 14px;
   padding: 10px;
+  margin-top: 10px;
   border: 2px dashed var(--lilas);
   border-radius: 30px;
 }
@@ -391,22 +393,27 @@ h2 {
   font-size: 14px;
 }
 
-/* Amazon em breve */
-.amazon-breve {
-  border: 3px dashed var(--roxo-vibrante);
+/* Amazon */
+.amazon, .amazon-breve {
+  border: 3px solid var(--roxo-vibrante);
   border-radius: 16px;
   padding: 28px;
   text-align: center;
   margin-bottom: 24px;
 }
 
-.amazon-breve h2 {
+.amazon h2, .amazon-breve h2 {
   color: var(--branco);
   text-transform: uppercase;
 }
 
-.amazon-breve p {
+.amazon p, .amazon-breve p {
   color: var(--lilas);
+}
+
+.botoes-amazon {
+  justify-content: center;
+  margin-top: 20px;
 }
 
 /* Autor */

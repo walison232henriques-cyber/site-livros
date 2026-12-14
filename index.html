@@ -35,6 +35,22 @@
       </div>
     </section>
 
+    <!-- Combo -->
+    <section id="combo" class="combo revelar">
+      <p class="tag-combo">Melhor custo-benefício</p>
+      <h2>Combo: os 2 livros digitais</h2>
+      <div class="combo-capas">
+        <img src="capa.jpg" alt="Capa do livro Remédio Sem Mistério">
+        <img src="capa-interacoes.jpg" alt="Capa do livro Interações Medicamentosas na Prática">
+      </div>
+      <p>Remédio Sem Mistério + Interações Medicamentosas na Prática, em e-book, com leitura imediata após a compra.</p>
+      <p class="preco-combo"><s>R$ 54,80</s> <strong>R$ 49,90</strong></p>
+      <p class="economia">Economize R$ 4,90</p>
+      <div class="botoes">
+        <a href="https://go.hotmart.com/S108840635R" class="botao botao-escuro" target="_blank" rel="noopener">Quero o combo na Hotmart →<br><span>Cupom de lançamento: LANCAMENTO</span></a>
+      </div>
+    </section>
+
     <!-- O que você descobre -->
     <section id="descubra" class="revelar">
       <h2 class="titulo-claro">O que você vai descobrir</h2>
@@ -64,26 +80,14 @@
       <div id="lista-livros" class="grade-livros"></div>
     </section>
 
-    <!-- Combo -->
-    <section id="combo" class="combo revelar">
-      <p class="tag-combo">Melhor custo-benefício</p>
-      <h2>Combo: os 2 livros digitais</h2>
-      <div class="combo-capas">
-        <img src="capa.jpg" alt="Capa do livro Remédio Sem Mistério">
-        <img src="capa-interacoes.jpg" alt="Capa do livro Interações Medicamentosas na Prática">
+    <!-- Amazon -->
+    <section class="amazon revelar">
+      <h2>Agora na Amazon</h2>
+      <p>Os dois livros já estão na Amazon, em e-book Kindle. Escolha o seu:</p>
+      <div class="botoes botoes-amazon">
+        <a href="https://a.co/d/03ilYN3A" class="botao botao-amarelo" target="_blank" rel="noopener">Remédio Sem Mistério na Amazon →</a>
+        <a href="https://a.co/d/0d8SOItQ" class="botao botao-ciano" target="_blank" rel="noopener">Interações Medicamentosas na Prática na Amazon →</a>
       </div>
-      <p>Remédio Sem Mistério + Interações Medicamentosas na Prática, em e-book, com leitura imediata após a compra.</p>
-      <p class="preco-combo"><s>R$ 54,80</s> <strong>R$ 49,90</strong></p>
-      <p class="economia">Economize R$ 4,90</p>
-      <div class="botoes">
-        <a href="https://go.hotmart.com/S108840635R" class="botao botao-escuro" target="_blank" rel="noopener">Quero o combo na Hotmart →<br><span>Cupom de lançamento: LANCAMENTO</span></a>
-      </div>
-    </section>
-
-    <!-- Amazon em breve -->
-    <section class="amazon-breve revelar">
-      <h2>Em breve na Amazon</h2>
-      <p>A publicação na Amazon está sendo finalizada. Quando os links estiverem no ar, eles entram nesta mesma página.</p>
     </section>
 
     <!-- Autor -->
@@ -97,7 +101,7 @@
     <!-- Comprar - âncora para o menu -->
     <section id="comprar" class="comprar revelar">
       <h2>Garanta o seu exemplar</h2>
-      <p>Escolha um livro acima e compre na Hotmart ou no Clube de Autores. A Amazon chega em breve.</p>
+      <p>Escolha um livro acima e compre na Hotmart, no Clube de Autores ou na Amazon.</p>
     </section>
   </main>
 
@@ -182,10 +186,17 @@
           <input type="url" id="campo-clube-ebook-link" placeholder="https://clubedeautores.com.br/livro/...">
         </label>
 
-        <label>Amazon
+        <h3>Na Amazon</h3>
+        <label>E-book Kindle — preço
+          <input type="text" id="campo-amazon-preco" placeholder="R$ 00,00">
+        </label>
+        <label>E-book Kindle — link
+          <input type="url" id="campo-amazon-link" placeholder="https://a.co/...">
+        </label>
+        <label>Se ainda não tiver link na Amazon
           <select id="campo-amazon">
-            <option value="em breve">Em breve</option>
-            <option value="disponível">Disponível (ainda sem link no cartão)</option>
+            <option value="em breve">Mostrar "Amazon — em breve" no cartão</option>
+            <option value="">Não mostrar nada da Amazon</option>
           </select>
         </label>
 

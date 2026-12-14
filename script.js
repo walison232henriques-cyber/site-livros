@@ -1,8 +1,32 @@
-
+// Assinatura oculta de Walison — só aparece no console do navegador (F12)
 console.log("Site feito por Walison Henriques Silva - 2026");
 console.log("https://walison232henriques-cyber.github.io/site-livros/");
 
-
+// ============================================================
+// LOGIN DO ADMINISTRADOR — FIREBASE AUTH (e-mail e senha)
+// ------------------------------------------------------------
+// A senha NÃO fica mais no código. O login é feito com uma
+// conta criada no Firebase, e só quem tem essa conta consegue
+// cadastrar ou apagar livros.
+// PARA ATIVAR (só precisa fazer 1 vez, no console do Firebase):
+// 1. No projeto "minhas-vendas", vá em Build > Authentication
+//    > Começar > método "E-mail/senha" > Ativar > Salvar.
+// 2. Em Authentication > Usuários > Adicionar usuário, crie
+//    o e-mail e a senha do administrador. Não escreva essa
+//    senha no chat nem no código — ela fica só no Firebase.
+// 3. Em Build > Firestore Database > Regras, cole isto e publique:
+//    rules_version = '2';
+//    service cloud.firestore {
+//      match /databases/{database}/documents {
+//        match /livros/{livro} {
+//          allow read: if true;
+//          allow write: if request.auth != null;
+//        }
+//      }
+//    }
+//    Assim, qualquer visitante pode LER os livros, mas só
+//    quem estiver logado consegue ESCREVER (cadastrar/apagar).
+// ============================================================
 
 const FIREBASE_CONFIG = {
   apiKey: "AIzaSyAN8jM6CJgV52SpJuzl1Pw-2EifgAu6-M8",
@@ -40,9 +64,10 @@ const livros = [
       { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 14,90", link: "https://go.hotmart.com/R108841067H", destaque: true },
       { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/G108846162R", destaque: false },
       { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5, miolo colorido", preco: "R$ 101,85", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false },
-      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 36,92", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false }
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 36,92", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false },
+      { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: "", link: "https://a.co/d/03ilYN3A", destaque: false }
     ],
-    amazon: "em breve"
+    amazon: ""
   },
   {
     titulo: "Interações Medicamentosas na Prática",
@@ -54,9 +79,10 @@ const livros = [
       { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 39,90", link: "https://go.hotmart.com/H108841278R", destaque: true },
       { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/N108846053Q", destaque: false },
       { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: "R$ 90,60", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false },
-      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 55,44", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false }
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 55,44", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false },
+      { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: "", link: "https://a.co/d/0d8SOItQ", destaque: false }
     ],
-    amazon: "em breve"
+    amazon: ""
   }
 ];
 
@@ -199,7 +225,8 @@ function montarOpcoes() {
     { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: valor("campo-hotmart-ebook-preco"), link: valor("campo-hotmart-ebook-link"), destaque: true },
     { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: valor("campo-hotmart-fisico-preco"), link: valor("campo-hotmart-fisico-link"), destaque: false },
     { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: valor("campo-clube-fisico-preco"), link: valor("campo-clube-fisico-link"), destaque: false },
-    { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false }
+    { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false },
+    { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: valor("campo-amazon-preco"), link: valor("campo-amazon-link"), destaque: false }
   ];
 }
 
@@ -311,7 +338,8 @@ function configurarAdmin() {
       descricao: valor("campo-descricao"),
       detalhes: valor("campo-detalhes"),
       opcoes: montarOpcoes(),
-      amazon: valor("campo-amazon")
+      // Se já tiver link da Amazon, não mostra o aviso de "em breve"
+      amazon: valor("campo-amazon-link") ? "" : valor("campo-amazon")
     };
     try {
       await salvarLivroAdmin(novoLivro);
