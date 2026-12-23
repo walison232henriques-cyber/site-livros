@@ -64,10 +64,8 @@ const livros = [
       { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 14,90", link: "https://go.hotmart.com/R108841067H", destaque: true },
       { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/G108846162R", destaque: false },
       { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5, miolo colorido", preco: "R$ 101,85", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false },
-      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 36,92", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false },
-      { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: "", link: "https://a.co/d/03ilYN3A", destaque: false }
-    ],
-    amazon: ""
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 36,92", link: "https://clubedeautores.com.br/livro/remedio-sem-misterio", destaque: false }
+    ]
   },
   {
     titulo: "Interações Medicamentosas na Prática",
@@ -79,10 +77,8 @@ const livros = [
       { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: "R$ 39,90", link: "https://go.hotmart.com/H108841278R", destaque: true },
       { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: "", link: "https://go.hotmart.com/N108846053Q", destaque: false },
       { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: "R$ 90,60", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false },
-      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 55,44", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false },
-      { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: "", link: "https://a.co/d/0d8SOItQ", destaque: false }
-    ],
-    amazon: ""
+      { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: "R$ 55,44", link: "https://clubedeautores.com.br/livro/interacoes-medicamentosa-na-pratica", destaque: false }
+    ]
   }
 ];
 
@@ -108,7 +104,7 @@ function criarCartao(livro) {
   }
 
   let grupoAtual = "";
-  (livro.opcoes || []).forEach(function (opcao) {
+  (livro.opcoes || []).filter(function (opcao) { return opcao.grupo !== "Na Amazon"; }).forEach(function (opcao) {
     if (!opcao.link && !opcao.preco) return;
     if (opcao.grupo !== grupoAtual) {
       grupoAtual = opcao.grupo;
@@ -123,10 +119,6 @@ function criarCartao(livro) {
     html += precoOuSeta;
     html += "</a>";
   });
-
-  if (livro.amazon) {
-    html += '<span class="em-breve">Amazon — ' + livro.amazon + "</span>";
-  }
 
   artigo.innerHTML = html;
   return artigo;
@@ -225,8 +217,7 @@ function montarOpcoes() {
     { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: valor("campo-hotmart-ebook-preco"), link: valor("campo-hotmart-ebook-link"), destaque: true },
     { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: valor("campo-hotmart-fisico-preco"), link: valor("campo-hotmart-fisico-link"), destaque: false },
     { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: valor("campo-clube-fisico-preco"), link: valor("campo-clube-fisico-link"), destaque: false },
-    { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false },
-    { grupo: "Na Amazon", tipo: "E-book Kindle", detalhe: "Leia no Kindle, celular, tablet ou computador", preco: valor("campo-amazon-preco"), link: valor("campo-amazon-link"), destaque: false }
+    { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false }
   ];
 }
 
@@ -337,9 +328,7 @@ function configurarAdmin() {
       tag: valor("campo-tag"),
       descricao: valor("campo-descricao"),
       detalhes: valor("campo-detalhes"),
-      opcoes: montarOpcoes(),
-      // Se já tiver link da Amazon, não mostra o aviso de "em breve"
-      amazon: valor("campo-amazon-link") ? "" : valor("campo-amazon")
+      opcoes: montarOpcoes()
     };
     try {
       await salvarLivroAdmin(novoLivro);

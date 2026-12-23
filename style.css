@@ -627,3 +627,6 @@ footer {
     margin-left: 12px;
   }
 }
+
+.selo-grupo{display:flex;flex-direction:column;align-items:center;gap:6px;margin:18px 0 8px;font-size:13px;font-weight:700}
+.selo-grupo img{width:72px;height:72px;object-fit:cover;border-radius:50%}
