@@ -104,7 +104,22 @@ function criarCartao(livro) {
   }
 
   let grupoAtual = "";
-  (livro.opcoes || []).filter(function (opcao) { return opcao.grupo !== "Na Amazon"; }).forEach(function (opcao) {
+  var amazonPorLivro = {
+    "Remédio Sem Mistério": [
+      { grupo: "Na Amazon", tipo: "eBook na Amazon", detalhe: "Versão digital Kindle", preco: "", link: "https://www.amazon.com.br/dp/B0HVLGV31D", destaque: false },
+      { grupo: "Na Amazon", tipo: "Capa comum na Amazon", detalhe: "Versão impressa", preco: "", link: "https://www.amazon.com.br/dp/B0HVVCF4KR", destaque: false }
+    ],
+    "Interações Medicamentosas na Prática": [
+      { grupo: "Na Amazon", tipo: "eBook na Amazon", detalhe: "Versão digital Kindle", preco: "", link: "https://www.amazon.com.br/dp/B0HVR82S8W", destaque: false },
+      { grupo: "Na Amazon", tipo: "Capa comum na Amazon", detalhe: "Versão impressa", preco: "", link: "https://www.amazon.com.br/dp/B0HVX4SJSV", destaque: false }
+    ],
+    "Farmacologia Ilustrada": [
+      { grupo: "Na Amazon", tipo: "eBook na Amazon", detalhe: "Versão digital Kindle", preco: "", link: "https://www.amazon.com.br/dp/B0HV5SFRFX", destaque: false },
+      { grupo: "Na Amazon", tipo: "Capa comum na Amazon", detalhe: "Versão impressa", preco: "", link: "https://www.amazon.com.br/dp/B0HW26WGN2", destaque: false }
+    ]
+  };
+  var opcoesLivro = (livro.opcoes || []).filter(function (opcao) { return opcao.grupo !== "Na Amazon"; }).concat(amazonPorLivro[livro.titulo] || []);
+  opcoesLivro.forEach(function (opcao) {
     if (!opcao.link && !opcao.preco) return;
     if (opcao.grupo !== grupoAtual) {
       grupoAtual = opcao.grupo;
