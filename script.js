@@ -231,7 +231,7 @@ function montarOpcoes() {
   return [
     { grupo: "Na Hotmart", tipo: "E-book", detalhe: "Leitura imediata no celular, tablet ou computador", preco: valor("campo-hotmart-ebook-preco"), link: valor("campo-hotmart-ebook-link"), destaque: true },
     { grupo: "Na Hotmart", tipo: "Livro impresso", detalhe: "Versão física vendida pela Hotmart", preco: valor("campo-hotmart-fisico-preco"), link: valor("campo-hotmart-fisico-link"), destaque: false },
-    { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Brochura com orelhas, A5", preco: valor("campo-clube-fisico-preco"), link: valor("campo-clube-fisico-link"), destaque: false },
+    { grupo: "No Clube de Autores", tipo: "Livro impresso", detalhe: "Versão impressa", preco: valor("campo-clube-fisico-preco"), link: valor("campo-clube-fisico-link"), destaque: false },
     { grupo: "No Clube de Autores", tipo: "E-book", detalhe: "Mesma loja, versão digital", preco: valor("campo-clube-ebook-preco"), link: valor("campo-clube-ebook-link"), destaque: false }
   ];
 }
@@ -325,10 +325,21 @@ function configurarAdmin() {
     if (!arquivo) return;
     const leitor = new FileReader();
     leitor.onload = function () {
-      capaEscolhida = leitor.result;
-      const previa = document.getElementById("previa-capa");
-      previa.src = capaEscolhida;
-      previa.hidden = false;
+      const imagem = new Image();
+      imagem.onload = function () {
+        // Reduz a capa antes de salvar: sem isso, imagem grande
+        // passa do limite de 1 MB do banco e o salvamento falha.
+        const escala = Math.min(1, 600 / Math.max(imagem.width, imagem.height));
+        const tela = document.createElement("canvas");
+        tela.width = Math.round(imagem.width * escala);
+        tela.height = Math.round(imagem.height * escala);
+        tela.getContext("2d").drawImage(imagem, 0, 0, tela.width, tela.height);
+        capaEscolhida = tela.toDataURL("image/jpeg", 0.85);
+        const previa = document.getElementById("previa-capa");
+        previa.src = capaEscolhida;
+        previa.hidden = false;
+      };
+      imagem.src = leitor.result;
     };
     leitor.readAsDataURL(arquivo);
   });
