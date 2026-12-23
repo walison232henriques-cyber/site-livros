@@ -202,10 +202,15 @@ function observarSecoes() {
         observador.unobserve(entrada.target);
       }
     });
-  }, { threshold: 0.15 });
+  }, { threshold: 0 });
   secoes.forEach(function (secao) {
     observador.observe(secao);
   });
+  // Segurança: se o navegador interno (ex.: Instagram) não disparar
+  // a animação, mostra tudo depois de 1,5s em vez de ficar em branco.
+  setTimeout(function () {
+    secoes.forEach(function (secao) { secao.classList.add("visivel"); });
+  }, 1500);
 }
 
 // ============================================================
